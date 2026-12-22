@@ -1,0 +1,35 @@
+name: Gerar ISO acessivel
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar Arch
+        run: pacman -Syu --noconfirm git archiso base-devel sudo
+      - name: Clonar DelayOS e aplicar acessibilidade
+        run: |
+          git clone --depth 1 https://github.com/delayoslinux/delayos.git upstream
+          cd upstream
+          bash ../aplicar-acessibilidade.sh
+      - name: Gerar ISO
+        run: |
+          cd upstream
+          DELAYOS_UNSIGNED=1 ./build.sh || true
+          ls -lh out/ || true
+      - name: Dividir ISO em partes
+        run: |
+          cd upstream/out
+          ISO=$(ls *.iso | head -1)
+          split -b 1900M "$ISO" "$ISO.parte-"
+          sha256sum "$ISO" > "$ISO.sha256"
+          ls -lh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delayos-acessivel-iso
+          path: upstream/out/*.parte-*
+          retention-days: 14
