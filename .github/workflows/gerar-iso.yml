@@ -19,7 +19,7 @@ jobs:
       - name: Gerar ISO
         run: |
           cd upstream
-          DELAYOS_UNSIGNED=1 ./build.sh || true
+          DELAYOS_UNSIGNED=1 bash build.sh
           ls -lh out/ || true
       - name: Dividir ISO em partes
         run: |
