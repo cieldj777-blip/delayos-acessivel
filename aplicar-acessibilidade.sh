@@ -34,4 +34,16 @@ speechServerFactory = speechdispatcherfactory
 speechServerInfo = default
 voices = {"default": {"established": true, "family": {"name": "Portuguese (Brazil)", "lang": "pt", "dialect": "BR"}, "rate": 50, "pitch": 5.0, "volume": 10}}
 EOF
+# Correcao da checagem de links quebrados do build.sh (execucao #2, 2026-12-22):
+# links dentro de /run (ex.: /run/varlink/registry/io.systemd.* -> ../../systemd/...)
+# apontam para alvos que so existem com o sistema rodando, pois /run e tmpfs
+# recriado na inicializacao. A checagem do upstream libera pelo alvo
+# (/run/*, ../run/*), mas nao pelo caminho do link, e abortava a ISO.
+# Liberar tambem links cujo caminho esteja em /run/.
+if grep -q 'case $l in /usr/share/delayos/recovery/image' build.sh; then
+  sed -i 's|case $l in /usr/share/delayos/recovery/image|case $l in /run/*\|/usr/share/delayos/recovery/image|' build.sh
+  grep -q 'case $l in /run/\*' build.sh && echo "build.sh: links em /run liberados na checagem."
+else
+  echo "AVISO: padrao da checagem de links nao encontrado no build.sh (upstream mudou?)."
+fi
 echo "Acessibilidade aplicada."
