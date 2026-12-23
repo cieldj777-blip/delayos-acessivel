@@ -1,0 +1,23 @@
+name: Publicar release da ISO
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar artefato da ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51218697393 --repo cieldj777-blip/delayos-acessivel --name delayos-acessivel-iso --dir iso
+          ls -lh iso
+      - name: Criar release com as partes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd iso
+          sha256sum * > SHA256SUMS.txt
+          gh release create iso-v1 * --repo cieldj777-blip/delayos-acessivel --title "DelayOS acessivel - ISO v1" --notes "ISO do DelayOS com Orca em portugues desde o pen drive, dividida em partes. Baixe todas as partes (.parte-aa, .parte-ab) na mesma pasta. No Windows, junte com: copy /b *.parte-* delayos-acessivel.iso . Depois grave a ISO no pen drive com Rufus, Ventoy ou balenaEtcher e teste sem apagar o Windows."
